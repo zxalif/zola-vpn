@@ -1,5 +1,7 @@
 # ZOLA VPN - Python Package
 
+> **⚠️ CAUTION:** This package was generated with AI assistance. Use at your own risk. Please review the code carefully before using in production environments.
+
 **VPN-enabled HTTP client for Python using WireGuard**
 
 Installable Python package for making HTTP requests through your WireGuard VPN connection.
@@ -115,6 +117,52 @@ print(status)
 # }
 ```
 
+### Async Requests
+
+```python
+from zola_vpn import VPNRequests
+import asyncio
+
+async def main():
+    vpn = VPNRequests(config_path="./zola-vpn-client.conf")
+    vpn.connect()
+    
+    # Async GET request
+    response = await vpn.get_async("https://ifconfig.me")
+    print(f"IP: {response.text.strip()}")
+    
+    # Async POST request
+    response = await vpn.post_async(
+        "https://api.example.com/data",
+        json={"key": "value"}
+    )
+    print(response.json())
+    
+    # Async get IP
+    ip = await vpn.get_ip_async()
+    print(f"Current IP: {ip}")
+    
+    vpn.disconnect()
+
+asyncio.run(main())
+```
+
+### Async Context Manager
+
+```python
+from zola_vpn import VPNAsyncContextManager
+import asyncio
+
+async def main():
+    async with VPNAsyncContextManager(config_path="./zola-vpn-client.conf") as vpn:
+        # VPN is automatically connected
+        response = await vpn.get_async("https://ifconfig.me")
+        print(f"IP: {response.text.strip()}")
+        # VPN automatically disconnects when exiting context
+
+asyncio.run(main())
+```
+
 ### CLI Command
 
 After installation, you can check VPN status from command line:
@@ -156,27 +204,45 @@ vpn = VPNRequests()  # Uses VPN_CONFIG_PATH from env
 
 Main class for VPN-enabled HTTP requests.
 
-**Methods:**
+**Synchronous Methods:**
 - `connect()` - Connect to VPN
 - `disconnect()` - Disconnect from VPN
 - `is_connected()` - Check connection status
-- `get(url, **kwargs)` - GET request
-- `post(url, **kwargs)` - POST request
-- `put(url, **kwargs)` - PUT request
-- `delete(url, **kwargs)` - DELETE request
-- `get_async(url, **kwargs)` - Async GET request
-- `get_ip()` - Get current IP address
+- `get(url, **kwargs)` - Synchronous GET request
+- `post(url, **kwargs)` - Synchronous POST request
+- `put(url, **kwargs)` - Synchronous PUT request
+- `delete(url, **kwargs)` - Synchronous DELETE request
+- `get_ip()` - Get current IP address (synchronous)
 - `get_status()` - Get VPN status
+
+**Asynchronous Methods:**
+- `get_async(url, **kwargs)` - Async GET request
+- `post_async(url, **kwargs)` - Async POST request
+- `put_async(url, **kwargs)` - Async PUT request
+- `delete_async(url, **kwargs)` - Async DELETE request
+- `get_ip_async()` - Get current IP address (asynchronous)
 
 ### `VPNContextManager`
 
-Context manager for automatic connect/disconnect.
+Synchronous context manager for automatic connect/disconnect.
 
 **Usage:**
 ```python
 with VPNContextManager(config_path="./config.conf") as vpn:
     # VPN is connected
     response = vpn.get("https://api.example.com")
+    # VPN automatically disconnects
+```
+
+### `VPNAsyncContextManager`
+
+Asynchronous context manager for automatic connect/disconnect.
+
+**Usage:**
+```python
+async with VPNAsyncContextManager(config_path="./config.conf") as vpn:
+    # VPN is connected
+    response = await vpn.get_async("https://api.example.com")
     # VPN automatically disconnects
 ```
 

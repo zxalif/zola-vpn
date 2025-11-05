@@ -135,12 +135,48 @@ class VPNRequests:
         
         return requests.delete(url, **kwargs)
     
-    def get_async(self, url: str, **kwargs):
-        """Async GET request through VPN (using httpx)"""
+    # Async methods using httpx
+    async def get_async(self, url: str, **kwargs) -> httpx.Response:
+        """Async GET request through VPN"""
         if self.auto_connect and not self.is_connected():
             self.connect()
         
-        return httpx.get(url, **kwargs)
+        async with httpx.AsyncClient() as client:
+            return await client.get(url, **kwargs)
+    
+    async def post_async(self, url: str, **kwargs) -> httpx.Response:
+        """Async POST request through VPN"""
+        if self.auto_connect and not self.is_connected():
+            self.connect()
+        
+        async with httpx.AsyncClient() as client:
+            return await client.post(url, **kwargs)
+    
+    async def put_async(self, url: str, **kwargs) -> httpx.Response:
+        """Async PUT request through VPN"""
+        if self.auto_connect and not self.is_connected():
+            self.connect()
+        
+        async with httpx.AsyncClient() as client:
+            return await client.put(url, **kwargs)
+    
+    async def delete_async(self, url: str, **kwargs) -> httpx.Response:
+        """Async DELETE request through VPN"""
+        if self.auto_connect and not self.is_connected():
+            self.connect()
+        
+        async with httpx.AsyncClient() as client:
+            return await client.delete(url, **kwargs)
+    
+    async def get_ip_async(self) -> Optional[str]:
+        """Get current IP address asynchronously (should show VPN IP if connected)"""
+        try:
+            async with httpx.AsyncClient() as client:
+                response = await client.get("https://ifconfig.me", timeout=5.0)
+                return response.text.strip()
+        except Exception as e:
+            logger.error(f"Error getting IP: {e}")
+            return None
     
     def get_ip(self) -> Optional[str]:
         """Get current IP address (should show VPN IP if connected)"""
@@ -163,11 +199,11 @@ class VPNRequests:
 
 class VPNContextManager:
     """
-    Context manager for VPN connection
+    Synchronous context manager for VPN connection
     
     Usage:
         with VPNContextManager(config_path="./zola-vpn-client.conf") as vpn:
-            response = requests.get("https://api.example.com")
+            response = vpn.get("https://api.example.com")
             print(vpn.get_ip())
     """
     
@@ -179,6 +215,28 @@ class VPNContextManager:
         return self.vpn
     
     def __exit__(self, exc_type, exc_val, exc_tb):
+        self.vpn.disconnect()
+        return False
+
+
+class VPNAsyncContextManager:
+    """
+    Asynchronous context manager for VPN connection
+    
+    Usage:
+        async with VPNAsyncContextManager(config_path="./zola-vpn-client.conf") as vpn:
+            response = await vpn.get_async("https://api.example.com")
+            print(await vpn.get_ip_async())
+    """
+    
+    def __init__(self, config_path: Optional[str] = None):
+        self.vpn = VPNRequests(config_path=config_path, auto_connect=False)
+    
+    async def __aenter__(self):
+        self.vpn.connect()
+        return self.vpn
+    
+    async def __aexit__(self, exc_type, exc_val, exc_tb):
         self.vpn.disconnect()
         return False
 

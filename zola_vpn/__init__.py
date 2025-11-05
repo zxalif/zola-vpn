@@ -13,8 +13,12 @@ Usage:
     vpn.disconnect()
 """
 
-from .vpn_requests import VPNRequests, VPNContextManager
+from .vpn_requests import (
+    VPNRequests,
+    VPNContextManager,
+    VPNAsyncContextManager
+)
 
 __version__ = "1.0.0"
-__all__ = ["VPNRequests", "VPNContextManager"]
+__all__ = ["VPNRequests", "VPNContextManager", "VPNAsyncContextManager"]
 

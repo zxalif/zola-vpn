@@ -127,24 +127,51 @@ async def example_async():
     print("\nExample 5: Async Requests")
     print("=" * 50)
     
-    import asyncio
-    
     vpn = VPNRequests(config_path="./zola-vpn-client.conf")
     
     if vpn.connect():
         print("✅ VPN connected")
         
-        # Async request
+        # Async GET request
         response = await vpn.get_async("https://ifconfig.me")
         print(f"IP: {response.text.strip()}")
         
+        # Async POST request
+        response = await vpn.post_async(
+            "https://httpbin.org/post",
+            json={"test": "data"}
+        )
+        print(f"POST Status: {response.status_code}")
+        
+        # Async get IP
+        ip = await vpn.get_ip_async()
+        print(f"Current IP: {ip}")
+        
         vpn.disconnect()
 
+# Example 6: Async context manager
+async def example_async_context():
+    """Async context manager"""
+    print("\nExample 6: Async Context Manager")
+    print("=" * 50)
+    
+    from zola_vpn import VPNAsyncContextManager
+    
+    async with VPNAsyncContextManager(config_path="./zola-vpn-client.conf") as vpn:
+        print("✅ VPN connected (async context)")
+        
+        # Make async requests
+        response = await vpn.get_async("https://ifconfig.me")
+        print(f"IP: {response.text.strip()}")
+        
+        # VPN auto-disconnects when exiting context
+    print("✅ VPN disconnected (context exited)")
 
-# Example 6: Integration with existing code
+
+# Example 7: Integration with existing code
 def example_integration():
     """How to integrate with existing requests code"""
-    print("\nExample 6: Integration")
+    print("\nExample 7: Integration")
     print("=" * 50)
     
     # Instead of:
@@ -185,9 +212,10 @@ if __name__ == "__main__":
         example_reddit_scraping()
         example_integration()
         
-        # Async example
+        # Async examples
         import asyncio
         asyncio.run(example_async())
+        asyncio.run(example_async_context())
         
     except KeyboardInterrupt:
         print("\n⚠️  Interrupted by user")
